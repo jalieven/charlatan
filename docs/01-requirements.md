@@ -37,7 +37,7 @@ is client-side React state, deployed as a static site, installable as an offline
 | **Blind** | A player who saw their word but never peeked their role this round. The lowest self-handicap rung (§2.3). |
 | **Deaf** | A player who peeked their role but never opened their word cover (Deaf & stone setting, §2.3). They clue off nothing but the table's earlier clues. |
 | **Stone** | A player who saw neither word nor role this round — the top of the self-handicap ladder (§2.3). |
-| **Word pair** | A curated pair of confusable words: the *real* word (civilians) and the *decoy* word (Charlatans). |
+| **Word pair** | A curated pair of linked words that are not the same kind of thing: the *real* word (civilians) and the *decoy* word (Charlatans). |
 | **Ledger** | The append-only, always-visible list of every clue typed this round, in order. |
 | **Whisper** | A Charlatan sabotage ability funded by each player's personal Whisper cards (§3.6). |
 | **Eliminated** | A player voted out this round: role announced, no further clues or votes, still present socially. |
@@ -132,15 +132,21 @@ count and vote outcomes, never on time.
 
 ### 3.1 Word pairs are the product
 
-Word pairs must be **close enough to be confusable but far enough apart that clues diverge**
-(coffee/tea, beach/desert, guitar/violin). Each shipping list is **hand-curated, ~200 pairs**,
+The two words of a pair must **not be the same kind of thing, yet belong together at a
+glance**. The decoy comes from a neighbouring or different category and shares a setting,
+occasion, activity or defining trait with the real word (beer/football match, library/museum,
+beach/desert, wifi/power socket, racing bike/rowing boat). Two tests decide a pair: if someone
+could mistake the words for members of one category (coffee/tea, cat/dog, guitar/violin), the
+pair is too close; if the link needs a sentence of explanation (wifi/tap water,
+library/waiting room), it is too far. Synonyms and regional variants of one thing are never a
+pair. Each shipping list is **hand-curated, ~200 pairs**,
 seeded from an LLM generation prompt and then manually filtered. Auto-generated lists that skip
 curation produce pairs that are either identical or absurdly obvious — real time is budgeted
 here. The generation prompt is a deliverable of this document: see **Appendix A**.
 
 The app ships **one curated list per locale** — Dutch and English. The Dutch list is a
-**separate curation effort, not a translation**: confusability differs per language
-(koffie/thee works; many English pairs won't). A session draws from the active locale's list;
+**separate curation effort, not a translation**: which things belong together differs per
+language and culture (stoofvlees/friet works; many English pairs won't). A session draws from the active locale's list;
 each locale keeps its own no-repeat draw pool (playing Dutch tonight doesn't burn English
 pairs).
 
@@ -628,12 +634,15 @@ wins by spotting whose clues don't fit.
 
 Generate exactly 200 word pairs that satisfy ALL of these constraints:
 
-1. CONFUSABLE: the two words share a broad category and everyday context, so early generic
-   clues (color, place, feeling, activity) plausibly apply to both. A Charlatan holding WORD_B
-   should be able to survive a first clue without knowing they have the odd word.
-2. DIVERGENT: the words differ in concrete, specific attributes, so by a second or third clue,
-   precise clues start to conflict. Good: coffee/tea, beach/desert, guitar/violin. Bad:
-   sofa/couch (identical), cat/spaceship (absurdly far).
+1. LINKED: an average player hearing both words sees at once why they belong together. They
+   share a setting, an occasion, an activity or one defining trait, so a first generic clue
+   (place, feeling, time of year, who uses it) plausibly applies to both. Good: beer/football
+   match, library/museum, beach/desert, wifi/power socket, racing bike/rowing boat. Bad:
+   wifi/tap water, library/waiting room (the link is an analogy that needs explaining).
+2. DISTANT: the two words are NOT the same kind of thing. WORD_B comes from a neighbouring or
+   different category than WORD_A, so precise clues conflict by the second or third round.
+   Bad: coffee/tea, cat/dog, guitar/violin, yoga/pilates (siblings in one narrow category);
+   sofa/couch (identical). When in doubt, move further apart, as long as rule 1 still holds.
 3. SYMMETRIC: neither word may be a hypernym, synonym, or part of the other (no dog/animal,
    no car/wheel). Either word must be playable as the real word.
 4. UNIVERSAL: common knowledge for a mixed group of adults across cultures; no brands, no
@@ -646,17 +655,18 @@ Generate exactly 200 word pairs that satisfy ALL of these constraints:
    nature, tools, celebrations...). No more than 20 pairs per domain. No word may appear in
    more than one pair.
 
-For each pair also produce two DISTRACTOR words: same category, confusable with both, but not
-synonymous with either (these fuel an in-game fake-hint mechanic).
+For each pair also produce DISTRACTOR words that fuel an in-game fake-hint mechanic: some
+that sit close to WORD_A and some that sit close to WORD_B, none synonymous with either, so a
+fake hint is plausible whichever word a player holds.
 
 Output as JSON: an array of 200 objects
 { "a": "...", "b": "...", "domain": "...", "distractors": ["...", "..."] }
 No commentary, JSON only.
 
 Before finalizing, self-review the list against constraints 1–3 and replace any pair that
-fails; a pair fails constraint 1 if a typical first clue for one word would immediately sound
-wrong for the other, and fails constraint 2 if the two words could be described identically
-for three clues running.
+fails; a pair fails constraint 1 if you need a sentence to explain why the words belong
+together, and fails constraint 2 if someone could mistake the two words for members of one
+category.
 ```
 
 Curation pass (human, per locale): play-test at least 30 pairs; delete anything where the
