@@ -242,8 +242,8 @@ eliminated players.
   outright: a clue already given this round — by anyone, in any cycle — is **refused**
   (matched trimmed, case- and diacritics-insensitively); the draft clears and a notice names
   the refused word. The group polices everything else by party convention.
-- Ties and ejections extend rounds by one clue cycle each loop, so a round can reach five or
-  more cycles: the Ledger's cycle grouping and the cycle counter must scale gracefully to
+- Ejections extend rounds by one clue cycle each loop, and so do ties when the table picks
+  the clue round over an immediate revote (§3.7), so a round can reach five or more cycles: the Ledger's cycle grouping and the cycle counter must scale gracefully to
   arbitrary cycle counts.
 - The live Ledger is the round's only record: there is no post-round replay, and the app
   never editorializes over the clues — not mid-round, not afterwards. The round result
@@ -309,13 +309,16 @@ joiners receive it on joining, and a same-name rejoiner gets their remaining car
       continues; only a second wrong ejection, reaching 1 v 1, ends the round. At the 3-player
       minimum — 2 civilians + 1 Charlatan — there is no slack at all: any civilian ejection is
       instant parity, so the Charlatans win on the first wrong vote.)
-  - **Tie for most votes → no ejection.** One additional clue cycle is played, then the group
-    revotes. Consecutive ties are counted:
-    - **1st consecutive tie:** banner "No majority — one more clue each."
+  - **Tie for most votes → no ejection, and the table chooses how to go on.** The verdict
+    screen offers two buttons: **Vote again** (straight back to a fresh ballot pass, no clues
+    in between) or **One more clue round** (one additional clue cycle, then the revote). The
+    screen is public, so the choice is the table's, made per tie. Consecutive ties are
+    counted whichever button is used:
+    - **1st consecutive tie:** the tie headline and the two buttons.
     - **2nd consecutive tie:** the verdict screen must **prominently visualize the stakes:
       one more tie and the Charlatans win.** This warning is a hard UI requirement, shown
-      the moment the second consecutive tie happens and kept visible through the following
-      clue cycle and ballot.
+      the moment the second consecutive tie happens and kept visible through whatever
+      follows: the clue cycle if the table plays one, and the ballot.
     - **3rd consecutive tie:** the round ends immediately — **Charlatans win** (scored as
       survival, §3.9).
 
@@ -445,8 +448,9 @@ round as skipped without scoring it.
 5. **Vote flow.** For each active player in pass order: handoff interstitial → private ballot
    → confirm. After the last ballot the app computes the verdict.
 6. **Verdict flow.** Per §3.7: ties advance the consecutive-tie counter (with the mandatory
-   "one more tie and the Charlatans win" visualization on the second tie) and loop through
-   one clue cycle back to a revote; a third tie ends the round for the Charlatans. An
+   "one more tie and the Charlatans win" visualization on the second tie) and loop back to a
+   revote, either at once or through one clue cycle, as the table chooses; a third tie ends
+   the round for the Charlatans. An
    ejection openly announces the role: Charlatan → Guess flow; Civilian → parity check →
    either Charlatans win or one clue cycle + revote.
 7. **Guess flow.** The caught Charlatan types one guess at the real word; the app resolves
@@ -713,3 +717,8 @@ Not spec gaps — behaviors to observe once the game is in hands:
 - **Getting ejected as a stone civilian** still banks the +4 on a civilian win (eliminated
   civilians share the team bonus). The parity pressure from civilian ejections is the
   counterweight; watch for "eject me" plays.
+- **Cheap ties:** an immediate revote costs a Charlatan nothing, where the clue round forced
+  one more clue out of them. Three ties can now pass without any new information. The
+  tie-limit payout sits one step below parity, which keeps the ranking intact; watch whether
+  tables drift into tie-limit wins, and if so, consider allowing only one immediate revote
+  per round.

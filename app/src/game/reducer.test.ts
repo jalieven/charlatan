@@ -395,6 +395,69 @@ describe('verdict, eliminations, parity and ties (§3.7)', () => {
     expect(s.round!.outcome).toEqual({ kind: 'charlatans-ties' })
   })
 
+  describe('revote after a tie', () => {
+    const tieVotes = { Jan: 'Tom', Sanne: 'Tom', Tom: 'Jan', Lotte: 'Jan', Eva: 'Bram', Bram: 'Eva' }
+
+    it('opens a fresh ballot at once, keeping the tie count and the clue-cycle counters', () => {
+      let s = voteAll(clueThrough(revealAll(startRound(freshSession()))), tieVotes)
+      const { cycle, requiredCycles, ledger } = s.round!
+      s = reducer(s, { type: 'VERDICT_REVOTE' })
+      expect(s.phase).toBe('vote')
+      expect(s.round).toMatchObject({
+        cursor: 0,
+        handoff: true,
+        votes: {},
+        verdict: null,
+        consecutiveTies: 1,
+        cycle,
+        requiredCycles,
+      })
+      expect(s.round!.ledger).toBe(ledger) // no clue was added
+    })
+
+    it('three ties by revotes alone end the round for the charlatans', () => {
+      let s = voteAll(clueThrough(revealAll(startRound(freshSession()))), tieVotes)
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), tieVotes)
+      expect(s.round!.verdict).toMatchObject({ kind: 'tie', count: 2 })
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), tieVotes)
+      expect(s.round!.verdict).toMatchObject({ kind: 'tie-limit' })
+      s = reducer(s, { type: 'VERDICT_CONTINUE' })
+      expect(s.round!.outcome).toEqual({ kind: 'charlatans-ties' })
+    })
+
+    it('a revote that ejects someone resets the tie count', () => {
+      let s = voteAll(clueThrough(revealAll(startRound(freshSession()))), tieVotes)
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), {
+        Jan: 'Bram', Sanne: 'Bram', Tom: 'Bram', Lotte: 'Bram', Eva: 'Bram', Bram: 'Jan',
+      })
+      expect(s.round!.verdict).toMatchObject({ kind: 'ejection', ejected: 'Bram' })
+      expect(s.round!.consecutiveTies).toBe(0)
+    })
+
+    it('the two paths mix: a revote, then a clue round, still count as consecutive ties', () => {
+      let s = voteAll(clueThrough(revealAll(startRound(freshSession()))), tieVotes)
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), tieVotes)
+      s = reducer(s, { type: 'VERDICT_CONTINUE' }) // one more clue round after tie #2
+      expect(s.phase).toBe('clues')
+      expect(s.round!.consecutiveTies).toBe(2)
+      s = voteAll(clueThrough(s), tieVotes)
+      expect(s.round!.verdict).toMatchObject({ kind: 'tie-limit' })
+    })
+
+    it('is ignored on an ejection verdict and on the third tie', () => {
+      const ejected = voteAll(clueThrough(revealAll(startRound(freshSession()))), {
+        Jan: 'Tom', Sanne: 'Tom', Lotte: 'Tom', Eva: 'Tom', Bram: 'Tom', Tom: 'Jan',
+      })
+      expect(reducer(ejected, { type: 'VERDICT_REVOTE' })).toBe(ejected)
+
+      let s = voteAll(clueThrough(revealAll(startRound(freshSession()))), tieVotes)
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), tieVotes)
+      s = voteAll(reducer(s, { type: 'VERDICT_REVOTE' }), tieVotes)
+      expect(s.round!.verdict).toMatchObject({ kind: 'tie-limit' })
+      expect(reducer(s, { type: 'VERDICT_REVOTE' })).toBe(s)
+    })
+  })
+
   it('rejects self-votes and votes for eliminated players', () => {
     let s = clueThrough(revealAll(startRound(freshSession())))
     s = reducer(s, { type: 'HANDOFF_CONTINUE' })

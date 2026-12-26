@@ -610,7 +610,7 @@ export function VerdictScreen({ state, dispatch }: { state: GameState; dispatch:
       </>
     )
   } else if (verdict.kind === 'tie-limit') {
-    body = <div className="invert text-base">{t('verdict.tieLimit')}</div>
+    body = <div className="loud text-base">{t('verdict.tieLimit')}</div>
   } else {
     const civs = round.players.filter(
       (p) => p.role === 'civilian' && !p.eliminated && p.name !== verdict.ejected,
@@ -642,14 +642,36 @@ export function VerdictScreen({ state, dispatch }: { state: GameState; dispatch:
       <div className="eb">{t('verdict.title')}</div>
       <TallyList counts={verdict.tally} />
       <div className="flex flex-1 flex-col justify-center gap-4">{body}</div>
-      <button
-        type="button"
-        className="cta"
-        data-testid="verdict.continue"
-        onClick={() => dispatch({ type: 'VERDICT_CONTINUE' })}
-      >
-        {t('verdict.continue')}
-      </button>
+      {verdict.kind === 'tie' ? (
+        /* A tie is the table's call (§3.7): vote again at once, or one more clue round first. */
+        <>
+          <button
+            type="button"
+            className="cta"
+            data-testid="verdict.revote"
+            onClick={() => dispatch({ type: 'VERDICT_REVOTE' })}
+          >
+            {t('verdict.revote')}
+          </button>
+          <button
+            type="button"
+            className="cta cta-quiet"
+            data-testid="verdict.continue"
+            onClick={() => dispatch({ type: 'VERDICT_CONTINUE' })}
+          >
+            {t('verdict.moreClues')}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="cta"
+          data-testid="verdict.continue"
+          onClick={() => dispatch({ type: 'VERDICT_CONTINUE' })}
+        >
+          {t('verdict.continue')}
+        </button>
+      )}
     </div>
   )
 }

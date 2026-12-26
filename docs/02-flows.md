@@ -44,7 +44,7 @@ flowchart TD
 
     subgraph ClueLoop["CLUES — active players only"]
         Clues["S4 · Clue entry + Ledger<br/>active player types one word,<br/>says it aloud, turn advances"]
-        Clues -->|"cycle complete, cycles < required<br/>(base = clues per player, default 2,<br/>+1 per tie/ejection loop — may reach 5+)"| Clues
+        Clues -->|"cycle complete, cycles < required<br/>(base = clues per player, default 2,<br/>+1 per ejection loop and per tie the table<br/>answers with a clue round — may reach 5+)"| Clues
     end
     Clues -->|required cycles complete| H2["S2 · Handoff<br/>'Pass the phone to NAME'"]
 
@@ -54,7 +54,8 @@ flowchart TD
     end
     S5 -->|all ballots in| S6{"S6 · Verdict"}
 
-    S6 -->|"tie #1 or #2 — tie #2 must visualize<br/>'one more tie and the Charlatans win'"| ExtraClue["+1 clue cycle among survivors"] --> Clues
+    S6 -->|"tie #1 or #2, table picks 'One more clue round' —<br/>tie #2 must visualize<br/>'one more tie and the Charlatans win'"| ExtraClue["+1 clue cycle among survivors"] --> Clues
+    S6 -->|"tie #1 or #2, table picks 'Vote again'"| H2
     S6 -->|"tie #3 (consecutive)"| ResultTies["S8 · Result<br/>CHARLATANS WIN (tie limit,<br/>scored as survival)"]
     S6 -->|"plurality — ejected player's role<br/>openly announced"| Role{"Ejected role?"}
 
@@ -111,8 +112,8 @@ no mandatory dwell masks it.
 flowchart TD
     A["All ballots in"] --> B{"Single player with<br/>strictly most votes?"}
     B -->|No — tie| T{"Consecutive tie count"}
-    T -->|"1st"| C1["No ejection · +1 clue cycle · revote"]
-    T -->|"2nd"| C2["No ejection · +1 clue cycle · revote<br/>MANDATORY warning:<br/>'one more tie and the Charlatans win'"]
+    T -->|"1st"| C1["No ejection · table chooses:<br/>revote at once, or +1 clue cycle then revote"]
+    T -->|"2nd"| C2["No ejection · same choice<br/>MANDATORY warning:<br/>'one more tie and the Charlatans win'"]
     T -->|"3rd"| C3["Round ends · Charlatans win<br/>(scored as survival)"]
     B -->|"Yes — tie counter resets,<br/>role openly announced"| D{"Ejected player's role?"}
     D -->|Civilian| E{"Remaining civilians =<br/>remaining Charlatans? (parity — final)"}
@@ -168,8 +169,8 @@ flowchart TD
 | Speaking-order strip | All players; eliminated players struck through and skipped |
 | One-word clue input | Non-blocking warnings for multi-word and own-secret-word; a clue already given this round is refused outright — the draft clears and a notice names the refused word |
 | Ledger | Every clue this round, in order, always visible; grouped by cycle; **must scale gracefully to 5+ cycles**; a neutral record — no suspicion markers or app editorializing, mid-round or after |
-| Cycle counter | "Clue round 1 of 2", growing with tie/ejection loops |
-| Tie-stakes banner (conditional) | Persists through the cycle after the 2nd consecutive tie: "one more tie and the Charlatans win" |
+| Cycle counter | "Clue round 1 of 2", growing with every ejection loop and every tie answered with a clue round |
+| Tie-stakes banner (conditional) | Shown during a clue cycle played after the 2nd consecutive tie: "one more tie and the Charlatans win" |
 | Go-to-vote button | Appears only when the required cycles are complete |
 
 ### S5 · Vote ballot
@@ -185,9 +186,10 @@ flowchart TD
 | Component | Notes |
 |---|---|
 | Vote tally | Aggregate only — individual ballots stay secret |
-| Outcome banner | "Tie — one more clue each" / "NAME is voted out — they were a Civilian/Charlatan" (role always openly announced) |
+| Outcome banner | "Tie #n" / "NAME is voted out — they were a Civilian/Charlatan" (role always openly announced) |
 | Tie counter visualization | Escalates: neutral on 1st tie; **mandatory prominent "one more tie and the Charlatans win" on the 2nd** |
-| Continue button | To clues, guess, or result per decision tree |
+| Tie buttons (1st and 2nd tie) | **Vote again** (primary) opens a fresh ballot pass at once; **One more clue round** (quiet) plays one clue cycle first. The table chooses per tie |
+| Continue button | Ejection or third tie: to clues, guess, or result per decision tree |
 
 ### S7 · Charlatan's guess
 | Component | Notes |

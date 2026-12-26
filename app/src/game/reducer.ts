@@ -59,6 +59,7 @@ export type Action =
   | { type: 'SKIP_ROUND' }
   | { type: 'CAST_VOTE'; target: string }
   | { type: 'VERDICT_CONTINUE' }
+  | { type: 'VERDICT_REVOTE' }
   | { type: 'SUBMIT_GUESS'; text: string }
   | { type: 'RESULT_ADVANCE' }
   | { type: 'RESULT_BACK' }
@@ -509,6 +510,16 @@ export function reducer(state: GameState, action: Action): GameState {
     }
 
     // ---------- verdict ----------
+    case 'VERDICT_REVOTE': {
+      // After a tie the table may vote again at once instead of playing another
+      // clue cycle (§3.7). The tie counter stands; clue-cycle counters are untouched.
+      const round = state.round
+      if (!round || state.phase !== 'verdict' || round.verdict?.kind !== 'tie') return state
+      return {
+        ...withRound(state, { cursor: 0, handoff: true, votes: {}, verdict: null, recheck: null }),
+        phase: 'vote',
+      }
+    }
     case 'VERDICT_CONTINUE': {
       const round = state.round
       if (!round || state.phase !== 'verdict' || !round.verdict) return state
